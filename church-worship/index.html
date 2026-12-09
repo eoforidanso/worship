@@ -96,6 +96,27 @@
         text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
         animation: splash-in 0.8s 0.4s ease-out both;
       }
+      /* The dedication, beneath the name. */
+      #splash .dedication {
+        margin-top: 34px;
+        max-width: min(640px, 88vw);
+        text-align: center;
+        color: rgba(242, 232, 205, 0.86);
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+        animation: splash-in 0.8s 0.6s ease-out both;
+      }
+      #splash .dedication .to {
+        font-size: clamp(18px, 1.8vmax, 22px);
+        font-style: italic;
+        line-height: 1.35;
+      }
+      #splash .dedication .by {
+        margin-top: 14px;
+        font-size: clamp(13px, 1.2vmax, 15px);
+        letter-spacing: 0.04em;
+        line-height: 1.6;
+        color: rgba(226, 205, 143, 0.75);
+      }
       /* Only if loading runs long: a thin gold line, gently moving, to say it is on its way. */
       #splash .loading {
         position: relative;
@@ -186,6 +207,14 @@
       <div class="mark"><img src="/icon-512.png" alt="" /></div>
       <div class="name">Ambo</div>
       <div class="tag">The Mass, on Screen</div>
+      <div class="dedication">
+        <div class="to">To Selina and Ogray, who bore us and made us human</div>
+        <div class="by">
+          Edomanus, Ghana<br />
+          Kofi Obiri Yeboah, Accra, Ghana<br />
+          Dr Emmanuel Ofori-Danso, Chicago, IL
+        </div>
+      </div>
       <div class="loading"></div>
       <div class="skip">Tap or press any key to begin</div>
     </div>
