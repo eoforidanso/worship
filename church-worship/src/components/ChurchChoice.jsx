@@ -21,8 +21,8 @@ export default function ChurchChoice() {
         />
         <h1 id="church-choice-title">Which church are you?</h1>
         <p className="muted">
-          Ambo sets itself up to match. You can change this any time from the
-          top bar.
+          Ambo sets itself up to match. You can change this any time under
+          Services.
         </p>
         <div className="tradition-choices">
           {Object.entries(TRADITIONS).map(([id, t]) => (
