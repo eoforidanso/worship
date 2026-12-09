@@ -3960,3 +3960,14 @@ button.link {
 .almanac .card { margin-bottom: 18px; }
 .almanac textarea { width: 100%; }
 .almanac-list { list-style: none; padding: 0; display: grid; gap: 6px; }
+
+/* The church, asked once after the opening screen */
+.church-choice {
+  position: fixed; inset: 0; z-index: 1000;
+  display: grid; place-items: center; overflow: auto; padding: 24px;
+  background: radial-gradient(ellipse at 50% 0%, #26325a 0%, #0b1020 70%);
+}
+.church-choice-inner { max-width: 520px; width: 100%; text-align: center; }
+.church-choice-mark { width: 72px; height: 72px; border-radius: 18px; margin-bottom: 12px; }
+.church-choice h1 { font-family: 'EB Garamond', Georgia, serif; color: #e2cd8f; margin: 0 0 8px; }
+.church-switch { max-width: 150px; }

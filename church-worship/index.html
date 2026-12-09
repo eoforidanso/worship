@@ -195,6 +195,12 @@
         var s = document.getElementById('splash')
         if (/\/(output|stage)\/?$/.test(location.pathname)) return s.remove()
         var html = document.documentElement
+        // A Methodist, Presbyterian or other Protestant church isn't celebrating Mass.
+        try {
+          var t = JSON.parse(localStorage.getItem('worship-content-v1') || '{}').state
+          if (t && t.tradition && t.tradition !== 'catholic')
+            s.querySelector('.tag').textContent = 'Worship, on Screen'
+        } catch (e) {}
         html.classList.add('splashing', 'fading')
         var t0 = Date.now()
         var hide = function () {

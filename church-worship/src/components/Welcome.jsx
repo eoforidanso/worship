@@ -83,7 +83,6 @@ export default function Welcome() {
   };
 
   const tradition = useContent((s) => s.tradition);
-  const setTradition = useContent((s) => s.setTradition);
   const almanacDay = useContent((s) => s.almanac[date]);
 
   const buildAlmanac = async () => {
@@ -106,29 +105,6 @@ export default function Welcome() {
     hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
   const name = parish?.name?.trim();
   const times = parish?.massTimes?.trim();
-
-  if (!tradition)
-    return (
-      <div className="welcome-page">
-        <div className="welcome">
-          <p className="welcome-greeting">Welcome</p>
-          <h1 className="welcome-parish">Which church are you?</h1>
-          <p className="muted">Ambo will set itself up to match. You can change this later under Services.</p>
-          <div className="tradition-choices">
-            {Object.entries(TRADITIONS).map(([id, t]) => (
-              <button
-                key={id}
-                className="btn btn-xl tradition-choice"
-                onClick={() => setTradition(id)}
-              >
-                <strong>{t.label}</strong>
-                <span className="muted small">{t.blurb}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-    );
 
   if (!isCatholic(tradition))
     return (

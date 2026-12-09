@@ -20,6 +20,7 @@ import { useLiturgicalColour } from "../lib/useLiturgicalColour";
 import { startRemoteControl } from "../lib/remote";
 import { startHistory, undo, redo } from "../lib/history";
 import { useTradition, isCatholic } from "../lib/tradition";
+import ChurchChoice, { ChurchSwitch } from "../components/ChurchChoice";
 
 const TABS = [
   { to: "/live", label: "Live" },
@@ -143,6 +144,7 @@ export default function Shell() {
         </nav>
 
         <div className="topbar-right">
+          <ChurchSwitch />
           <span className={`conn conn-${status}`} title={`Sync: ${status}`}>
             {status === "online" ? "Network sync" : "Local only"}
           </span>
@@ -191,6 +193,7 @@ export default function Shell() {
           </button>
         )}
       </div>
+      <ChurchChoice />
     </div>
   );
 }
@@ -199,9 +202,16 @@ export default function Shell() {
 function LiturgicalDay({ date, planId, onOpen }) {
   const [info, setInfo] = useState(null);
   const setAutoTitle = useContent((s) => s.setAutoTitle);
+  const catholic = isCatholic(useTradition());
+  const almanacDay = useContent((s) => s.almanac[date]);
   useEffect(() => {
     let live = true;
     setInfo(null);
+    // Protestant churches: the almanac's name for the day, not the Roman calendar's.
+    if (!catholic) {
+      if (almanacDay?.name) setAutoTitle(almanacDay.name);
+      return;
+    }
     if (date)
       describeDay(date)
         .then((d) => {
@@ -213,7 +223,16 @@ function LiturgicalDay({ date, planId, onOpen }) {
     return () => {
       live = false;
     };
-  }, [date, planId, setAutoTitle]); // a new service on the same date gets named too
+  }, [date, planId, setAutoTitle, catholic, almanacDay]); // a new service on the same date gets named too
+  if (!catholic)
+    return (
+      <button className="lit-day" onClick={onOpen} title="Open the almanac">
+        <span className="lit-dot lit-green" />
+        <span className="lit-day-name">
+          {almanacDay?.name || "No almanac readings for this date"}
+        </span>
+      </button>
+    );
   if (!info) return null;
   return (
     <button
