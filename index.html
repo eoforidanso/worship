@@ -180,8 +180,8 @@
         }
       }
     </style>
-    <script type="module" crossorigin src="/worship/assets/index-jhf8-4e8.js"></script>
-    <link rel="stylesheet" crossorigin href="/worship/assets/index-BCa0XYuE.css">
+    <script type="module" crossorigin src="/worship/assets/index-aNR3xuIq.js"></script>
+    <link rel="stylesheet" crossorigin href="/worship/assets/index-B3Q3xDmB.css">
   <link rel="manifest" href="/worship/manifest.webmanifest"></head>
   <body>
     <div id="splash" aria-hidden="true">
@@ -197,6 +197,12 @@
         var s = document.getElementById('splash')
         if (/\/(output|stage)\/?$/.test(location.pathname)) return s.remove()
         var html = document.documentElement
+        // A Methodist, Presbyterian or other Protestant church isn't celebrating Mass.
+        try {
+          var t = JSON.parse(localStorage.getItem('worship-content-v1') || '{}').state
+          if (t && t.tradition && t.tradition !== 'catholic')
+            s.querySelector('.tag').textContent = 'Worship, on Screen'
+        } catch (e) {}
         html.classList.add('splashing', 'fading')
         var t0 = Date.now()
         var hide = function () {
