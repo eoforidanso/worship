@@ -8,6 +8,7 @@ import MediaBrowser from './routes/MediaBrowser'
 import ThemeEditor from './routes/ThemeEditor'
 import Library from './routes/Library'
 import Readings from './routes/Readings'
+import Almanac from './routes/Almanac'
 import Prayers from './routes/Prayers'
 import Announcements from './routes/Announcements'
 import Remote from './routes/Remote'
@@ -38,6 +39,7 @@ const router = createBrowserRouter(
         { path: 'themes', element: <ThemeEditor /> },
         { path: 'library', element: <Library /> },
         { path: 'readings', element: <Readings /> },
+        { path: 'almanac', element: <Almanac /> },
         { path: 'prayers', element: <Prayers /> },
         { path: 'announcements', element: <Announcements /> },
       ],

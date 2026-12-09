@@ -6,6 +6,7 @@ import { describeDay, dayOf, partsOf } from "../lib/lectionary";
 import { showsOn } from "../lib/announcements";
 import { BIBLES, preferredBible } from "../lib/bible";
 import { announceBuilt } from "../lib/confidence";
+import { TRADITIONS, isCatholic, buildAlmanacService, almanacName } from "../lib/tradition";
 
 const longDate = (iso) =>
   new Date(`${iso}T12:00:00`).toLocaleDateString(undefined, {
@@ -81,11 +82,94 @@ export default function Welcome() {
     }
   };
 
+  const tradition = useContent((s) => s.tradition);
+  const setTradition = useContent((s) => s.setTradition);
+  const almanacDay = useContent((s) => s.almanac[date]);
+
+  const buildAlmanac = async () => {
+    setError("");
+    setProgress("Starting…");
+    try {
+      const out = await buildAlmanacService(date, {
+        onProgress: (_, label) => setProgress(label),
+      });
+      if (out.items[0]) cue(out.items[0].id);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setProgress(null);
+    }
+  };
+
   const hour = new Date().getHours();
   const greeting =
     hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
   const name = parish?.name?.trim();
   const times = parish?.massTimes?.trim();
+
+  if (!tradition)
+    return (
+      <div className="welcome-page">
+        <div className="welcome">
+          <p className="welcome-greeting">Welcome</p>
+          <h1 className="welcome-parish">Which church are you?</h1>
+          <p className="muted">Ambo will set itself up to match. You can change this later under Services.</p>
+          <div className="tradition-choices">
+            {Object.entries(TRADITIONS).map(([id, t]) => (
+              <button
+                key={id}
+                className="btn btn-xl tradition-choice"
+                onClick={() => setTradition(id)}
+              >
+                <strong>{t.label}</strong>
+                <span className="muted small">{t.blurb}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+
+  if (!isCatholic(tradition))
+    return (
+      <div className="welcome-page">
+        <div className="welcome">
+          <p className="welcome-greeting">{greeting}</p>
+          <h1 className="welcome-parish">{name || TRADITIONS[tradition].label + " service"}</h1>
+          <div className="welcome-day lit-border-green">
+            <p className="muted">{date ? longDate(date) : ""}</p>
+            <h2>{almanacDay?.name || "No readings entered for this date"}</h2>
+            <p className="muted">
+              {almanacDay?.readings?.map((r) => r.citation).join(" · ")}
+            </p>
+          </div>
+          {almanacDay ? (
+            <button
+              className="btn btn-gold btn-xl welcome-build"
+              onClick={buildAlmanac}
+              disabled={!!progress}
+            >
+              {progress ? "Building the readings…" : "Build this day’s readings"}
+            </button>
+          ) : (
+            <button
+              className="btn btn-gold btn-xl welcome-build"
+              onClick={() => navigate("/almanac")}
+            >
+              Enter this day’s readings from the {almanacName(tradition)}
+            </button>
+          )}
+          <p className="muted small welcome-progress">{progress || error}</p>
+          <p className="welcome-other small">
+            <button className="link" onClick={() => navigate("/almanac")}>
+              Open the almanac
+            </button>{" "}
+            · or add songs, scripture and text from the plan on the left
+          </p>
+          {!parish?.setUp && <ParishSetup />}
+        </div>
+      </div>
+    );
 
   return (
     // The Church year, felt before anything is built: the season lights the page.
@@ -173,6 +257,7 @@ function ParishSetup() {
   const [name, setName] = useState(parish?.name ?? "");
   const [times, setTimes] = useState(parish?.massTimes ?? "");
   const [bible, setBible] = useState(preferredBible());
+  const catholic = isCatholic(useContent((s) => s.tradition));
   const save = () => {
     setParish({ name: name.trim(), massTimes: times.trim(), setUp: true });
     try {
@@ -193,7 +278,7 @@ function ParishSetup() {
         />
       </label>
       <label className="field">
-        <span>Mass times</span>
+        <span>{catholic ? "Mass times" : "Service times"}</span>
         <input
           value={times}
           onChange={(e) => setTimes(e.target.value)}

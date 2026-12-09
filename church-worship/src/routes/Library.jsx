@@ -5,6 +5,7 @@ import { useLive, useCue } from "../store/useLive";
 import { exportBundle, importBundle } from "../lib/bundle";
 import { starterSongs } from "../data/hymns";
 import { DRAG_SONG } from "../lib/dragTypes";
+import { TRADITIONS } from "../lib/tradition";
 import {
   useSongbook,
   songbookMatches,
@@ -38,6 +39,8 @@ export default function Library() {
 /** The parish's name and logo — set once, used on title slides and the Logo key. */
 function Parish() {
   const parish = useContent((s) => s.parish);
+  const tradition = useContent((s) => s.tradition);
+  const setTradition = useContent((s) => s.setTradition);
   const logoUrl = useContent((s) => s.logoUrl);
   const { setParish, setLogo } = useContent();
   const fileRef = useRef(null);
@@ -69,6 +72,19 @@ function Parish() {
             setParish({ massTimes: e.target.value, setUp: true })
           }
         />
+        <label className="row">
+          <span className="muted small">Church</span>
+          <select
+            value={tradition ?? "catholic"}
+            onChange={(e) => setTradition(e.target.value)}
+          >
+            {Object.entries(TRADITIONS).map(([id, t]) => (
+              <option key={id} value={id}>
+                {t.label}
+              </option>
+            ))}
+          </select>
+        </label>
         <div className="row">
           <button
             className="btn btn-sm"

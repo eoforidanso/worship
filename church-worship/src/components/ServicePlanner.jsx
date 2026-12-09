@@ -28,6 +28,7 @@ import { DRAG_SONG, DRAG_READING, buildDroppedReading } from "../lib/dragTypes";
 import { TEMPLATES, PROGRAMMES } from "../lib/autoMass";
 import { timeline, clock, fmtDuration } from "../lib/timing";
 import DictationTextarea from "./DictationTextarea";
+import { isCatholic, buildAlmanacService } from "../lib/tradition";
 
 const TYPE_META = {
   song: { icon: "♪", label: "Song" },
@@ -41,6 +42,7 @@ const ADDABLE = ["song", "scripture", "text"];
 
 export default function ServicePlanner({ onEdit }) {
   const items = useContent((s) => s.plan.items);
+  const tradition = useContent((s) => s.tradition);
   const moveItem = useContent((s) => s.moveItem);
   const addItem = useContent((s) => s.addItem);
   const clearPlan = useContent((s) => s.clearPlan);
@@ -277,7 +279,9 @@ export default function ServicePlanner({ onEdit }) {
       {items.length === 0 && (
         <OneClickMass
           onDone={(id) => id && cue(id)}
-          onCustomise={() => navigate("/readings")}
+          onCustomise={() =>
+            navigate(isCatholic(tradition) ? "/readings" : "/almanac")
+          }
         />
       )}
 
@@ -436,9 +440,11 @@ export default function ServicePlanner({ onEdit }) {
         {items.length > 0 && (
           <button
             className="btn btn-ghost"
-            onClick={() => navigate("/readings")}
+            onClick={() =>
+              navigate(isCatholic(tradition) ? "/readings" : "/almanac")
+            }
           >
-            ✠ Mass &amp; readings
+            {isCatholic(tradition) ? "✠ Mass & readings" : "✠ Almanac readings"}
           </button>
         )}
       </div>
@@ -697,12 +703,21 @@ function Checklist({ items, ready, onFix, onClose }) {
  */
 function OneClickMass({ onDone, onCustomise }) {
   const date = useContent((s) => s.plan.date);
+  const tradition = useContent((s) => s.tradition);
+  const hasAlmanac = useContent((s) => !!s.almanac[s.plan.date]);
   const [progress, setProgress] = useState(null);
   const [error, setError] = useState("");
   const build = async () => {
     setError("");
     setProgress("Starting…");
     try {
+      if (!isCatholic(tradition)) {
+        if (!hasAlmanac) return onCustomise();
+        const out = await buildAlmanacService(date, {
+          onProgress: (_, label) => setProgress(label),
+        });
+        return onDone(out.items[0]?.id);
+      }
       const { buildDefaultMass } = await import("../lib/autoMass");
       const out = await buildDefaultMass(date, {
         onProgress: (_, label) => setProgress(label),
@@ -755,14 +770,23 @@ function OneClickMass({ onDone, onCustomise }) {
         onClick={build}
         disabled={!!progress || !date}
       >
-        {progress ? "Building the Mass…" : "✠ Build this day’s Mass"}
+        {progress
+          ? "Building the readings…"
+          : !isCatholic(tradition)
+            ? hasAlmanac
+              ? "✠ Build this day’s readings"
+              : "✠ Enter this day’s readings"
+            : "✠ Build this day’s Mass"}
       </button>
       <p className="muted small">
         {progress ||
           error ||
-          "Readings, the Order of Mass, suggested hymns and this week’s notices — everything stays editable."}
+          (isCatholic(tradition)
+            ? "Readings, the Order of Mass, suggested hymns and this week’s notices — everything stays editable."
+            : "The readings from your almanac, ready to project — everything stays editable.")}
       </p>
       <div className="row">
+        {isCatholic(tradition) && (
         <select
           className="template-pick"
           value=""
@@ -786,8 +810,9 @@ function OneClickMass({ onDone, onCustomise }) {
             ))}
           </optgroup>
         </select>
+        )}
         <button className="btn btn-ghost btn-sm" onClick={onCustomise}>
-          Choose readings first →
+          {isCatholic(tradition) ? "Choose readings first →" : "Open the almanac →"}
         </button>
       </div>
     </div>

@@ -19,6 +19,7 @@ import { describeDay } from "../lib/lectionary";
 import { useLiturgicalColour } from "../lib/useLiturgicalColour";
 import { startRemoteControl } from "../lib/remote";
 import { startHistory, undo, redo } from "../lib/history";
+import { useTradition, isCatholic } from "../lib/tradition";
 
 const TABS = [
   { to: "/live", label: "Live" },
@@ -34,6 +35,13 @@ const TABS = [
 export default function Shell() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const tradition = useTradition();
+  // Protestant congregations read from their almanac, and have no Order of Mass.
+  const tabs = isCatholic(tradition)
+    ? TABS
+    : TABS.filter((t) => t.to !== "/prayers").map((t) =>
+        t.to === "/readings" ? { to: "/almanac", label: "Almanac" } : t,
+      );
 
   // The service plan panel: always open on a laptop by default; on a tablet
   // it slides over the page and closes once an item is picked.
@@ -118,12 +126,12 @@ export default function Shell() {
           <LiturgicalDay
             date={planDate}
             planId={planId}
-            onOpen={() => navigate("/readings")}
+            onOpen={() => navigate(isCatholic(tradition) ? "/readings" : "/almanac")}
           />
         </div>
 
         <nav className="tabs">
-          {TABS.map((t) => (
+          {tabs.map((t) => (
             <NavLink
               key={t.to}
               to={t.to}

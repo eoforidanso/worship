@@ -98,6 +98,11 @@ export const useContent = create(
       media: [],
       logoUrl: null,
       logoId: null,
+      // Which church this is: null until asked on the opening screen, then
+      // 'catholic' | 'methodist' | 'presbyterian' | 'protestant'.
+      tradition: null,
+      // The church's almanac, entered by the parish: { 'YYYY-MM-DD': { name, colour, readings: [{ label, citation }] } }.
+      almanac: {},
       parish: { name: '' }, // shown on the Mass title slide and the window title
       lastBackupAt: null, // epoch ms of the last "Back up everything"
       chorusAfterVerse: true, // songbook songs: repeat the chorus after every verse when added
@@ -465,7 +470,10 @@ export const useContent = create(
           }
           let announcements = s.announcements
           for (const a of bundle.announcements ?? []) announcements = upsert(announcements, a)
-          return { themes, media, songs, services, prayers, announcements }
+          // The almanac fills in days this machine doesn't have; it never overwrites what was entered here.
+          const almanac = { ...(bundle.almanac ?? {}), ...s.almanac }
+          const tradition = s.tradition ?? bundle.tradition ?? null
+          return { themes, media, songs, services, prayers, announcements, almanac, tradition }
         }),
 
       // --- themes ----------------------------------------------------------
@@ -505,6 +513,14 @@ export const useContent = create(
 
       setLogo: (url, id = null) => set({ logoUrl: url, logoId: id }),
       setChorusAfterVerse: (on) => set({ chorusAfterVerse: !!on }),
+      setTradition: (tradition) => set({ tradition }),
+      setAlmanacDay: (date, entry) => set((s) => ({ almanac: { ...s.almanac, [date]: entry } })),
+      removeAlmanacDay: (date) =>
+        set((s) => {
+          const { [date]: _gone, ...rest } = s.almanac
+          return { almanac: rest }
+        }),
+      mergeAlmanac: (days) => set((s) => ({ almanac: { ...s.almanac, ...days } })),
       setParish: (patch) => set((s) => ({ parish: { ...s.parish, ...patch } })),
       markBackedUp: () => set({ lastBackupAt: Date.now(), backupSnoozedUntil: 0 }),
       snoozeBackup: (days = 3) => set({ backupSnoozedUntil: Date.now() + days * 86400000 }),
@@ -599,6 +615,8 @@ export const useContent = create(
         themes: s.themes,
         logoId: s.logoId,
         parish: s.parish,
+        tradition: s.tradition,
+        almanac: s.almanac,
         lastBackupAt: s.lastBackupAt,
         chorusAfterVerse: s.chorusAfterVerse,
         backupSnoozedUntil: s.backupSnoozedUntil,

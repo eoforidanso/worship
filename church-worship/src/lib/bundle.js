@@ -65,6 +65,9 @@ export async function exportBundle(scope = 'service') {
     parish: s.parish,
     prayers: s.prayers, // the parish's own Order of Mass texts travel with every file
     announcements: s.announcements,
+    // The church's own almanac readings and which church this is (Methodist, Presbyterian…).
+    almanac: s.almanac,
+    tradition: s.tradition,
     // A full backup carries the imported songbook too, so a new laptop gets every song.
     songbook: scope === 'all' ? { songs: useSongbook.getState().songs, source: useSongbook.getState().source } : undefined,
     blobs,
@@ -106,6 +109,7 @@ export async function importBundle(file) {
 
   return {
     services: (bundle.services ?? []).map((p) => p.title),
+    almanacDays: Object.keys(bundle.almanac ?? {}).length,
     songs: (bundle.songs?.length ?? 0) + book.length,
     media: Object.keys(bundle.blobs ?? {}).length,
   }
